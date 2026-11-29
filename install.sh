@@ -1,61 +1,65 @@
 #!/bin/bash
-# Installs Cortive, the private knowledge base for your Mac.
+# Installs Gellius, the private knowledge base for your Mac.
 #
 #   curl -fsSL https://raw.githubusercontent.com/KadenDevAi/cortive-releases/main/install.sh | bash
 #
 # What it does, so you can check before running it:
-#   1. Downloads Cortive-<version>.zip from this repository's GitHub release.
+#   1. Downloads Gellius-<version>.zip from this repository's GitHub release.
 #   2. Checks the download against the SHA-256 checksum written below; stops if it differs.
-#   3. Puts Cortive.app in /Applications (or ~/Applications if /Applications isn't writable),
-#      replacing an older Cortive.app there, and opens it.
+#   3. Puts Gellius.app in /Applications (or ~/Applications if /Applications isn't writable),
+#      replacing an older Gellius.app (or Cortive.app, its name before 0.2.5), and opens it.
 # It needs no password and changes nothing else on your Mac.
 set -euo pipefail
 
-VERSION="0.2.4"
-SHA256="1d4560d7be3664110fdc76f97f05aba1209047efca541ba24b5ebac8c732d2c1"
-URL="https://github.com/KadenDevAi/cortive-releases/releases/download/v${VERSION}/Cortive-${VERSION}.zip"
+VERSION="0.2.5"
+SHA256="9930e414d445bb0f994fbfe8ee269902a1455718e45c8b2f86c760703d97289c"
+URL="https://github.com/KadenDevAi/cortive-releases/releases/download/v${VERSION}/Gellius-${VERSION}.zip"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
 fail() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
-[ "$(uname -s)" = "Darwin" ] || fail "Cortive is for macOS."
-[ "$(uname -m)" = "arm64" ] || fail "Cortive needs an Apple silicon Mac (M1 or later)."
+[ "$(uname -s)" = "Darwin" ] || fail "Gellius is for macOS."
+[ "$(uname -m)" = "arm64" ] || fail "Gellius needs an Apple silicon Mac (M1 or later)."
 MAJOR="$(sw_vers -productVersion | cut -d. -f1)"
-[ "$MAJOR" -ge 14 ] || fail "Cortive needs macOS 14 Sonoma or later (this Mac has $(sw_vers -productVersion))."
+[ "$MAJOR" -ge 14 ] || fail "Gellius needs macOS 14 Sonoma or later (this Mac has $(sw_vers -productVersion))."
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-say "Downloading Cortive $VERSION…"
-curl -fL --progress-bar -o "$TMP/Cortive.zip" "$URL" || fail "Download failed. Check your connection and try again."
+say "Downloading Gellius $VERSION…"
+curl -fL --progress-bar -o "$TMP/Gellius.zip" "$URL" || fail "Download failed. Check your connection and try again."
 
 say "Checking the download…"
-echo "$SHA256  $TMP/Cortive.zip" | shasum -a 256 -c --status || fail "The download doesn't match its checksum, so it wasn't installed. Try again; if it keeps happening, report it at https://github.com/KadenDevAi/cortive-releases/issues"
+echo "$SHA256  $TMP/Gellius.zip" | shasum -a 256 -c --status || fail "The download doesn't match its checksum, so it wasn't installed. Try again; if it keeps happening, report it at https://github.com/KadenDevAi/cortive-releases/issues"
 
-ditto -x -k "$TMP/Cortive.zip" "$TMP/unzipped"
-[ -d "$TMP/unzipped/Cortive.app" ] || fail "The download didn't contain Cortive.app."
+ditto -x -k "$TMP/Gellius.zip" "$TMP/unzipped"
+[ -d "$TMP/unzipped/Gellius.app" ] || fail "The download didn't contain Gellius.app."
 
 DEST="${CORTIVE_INSTALL_DIR:-/Applications}"
 [ -w "$DEST" ] || { DEST="$HOME/Applications"; mkdir -p "$DEST"; }
 
-if pgrep -f "Cortive.app/Contents/MacOS/" >/dev/null 2>&1; then
-  say "Quitting the running Cortive…"
-  osascript -e 'tell application "Cortive" to quit' >/dev/null 2>&1 || true
-  sleep 2
-fi
+# Gellius was called Cortive before 0.2.5; an older copy may still be running or installed
+# under that name. It is replaced, and the library it used carries over.
+for NAME in Gellius Cortive; do
+  if pgrep -f "$NAME.app/Contents/MacOS/" >/dev/null 2>&1; then
+    say "Quitting the running $NAME…"
+    osascript -e "tell application \"$NAME\" to quit" >/dev/null 2>&1 || true
+    sleep 2
+  fi
+done
 
 say "Installing to $DEST…"
-rm -rf "$DEST/Cortive.app"
-ditto "$TMP/unzipped/Cortive.app" "$DEST/Cortive.app"
+rm -rf "$DEST/Gellius.app" "$DEST/Cortive.app"
+ditto "$TMP/unzipped/Gellius.app" "$DEST/Gellius.app"
 
-say "Done. Opening Cortive."
-[ -n "${CORTIVE_NO_OPEN:-}" ] || open "$DEST/Cortive.app"
+say "Done. Opening Gellius."
+[ -n "${CORTIVE_NO_OPEN:-}" ] || open "$DEST/Gellius.app"
 cat <<'EOF'
 
-First run: Cortive downloads its on-device search files (about 865 MB) and asks for
+First run: Gellius downloads its on-device search files (about 865 MB) and asks for
 Screen Recording, which it needs for screenshot captures. Your library stays on this Mac.
 
-Using Hermes Agent? Give it Cortive as its memory:
-  hermes plugins install KadenDevAi/hermes-cortive
-  hermes config set memory.provider cortive
+Using Hermes Agent? Give it Gellius as its memory:
+  hermes plugins install KadenDevAi/hermes-gellius
+  hermes config set memory.provider gellius
 EOF
