@@ -10,25 +10,19 @@ This repository holds Gellius's downloads and release notes. Gellius is free dur
 
 ## Install on a Mac
 
-<a href="https://github.com/KadenDevAi/cortive-releases/releases/latest/download/Gellius.dmg"><img src="docs/download-button.png" alt="Download Gellius for Mac" width="374"></a>
+**[Download Gellius for Mac](https://github.com/KadenDevAi/cortive-releases/releases/latest/download/Gellius.dmg)** (free beta)
 
 Needs an Apple silicon Mac (M1 or later) with macOS 14 Sonoma or later.
 
 1. **Open the download** and drag Gellius into Applications.
-2. **Open Gellius.** The first time, macOS says it can't check Gellius for malware and doesn't open it. That's expected: the beta isn't signed with a paid Apple Developer account yet. Click **Done**, not Move to Trash.
-
-   <img src="docs/not-opened.png" alt="macOS popup: Gellius Not Opened. Apple could not verify Gellius is free of malware. Buttons: Move to Trash, Done" width="254">
-
-3. **Open System Settings → Privacy & Security**, scroll to **Security** at the very bottom and click **Open Anyway** next to Gellius. Confirm, then use your Mac password or Touch ID. You only do this once.
-
-   <img src="docs/open-anyway.png" alt="System Settings, Privacy &amp; Security, Security section: &quot;Gellius was blocked to protect your Mac&quot; with an Open Anyway button" width="474">
-
+2. **Open Gellius** from Applications. Gellius is signed and notarized by Apple, so it opens like any other app.
+3. **Follow the short setup.** It downloads the search files and asks for Screen Recording, which Gellius uses only when you take a screenshot capture.
 4. **Add the Chrome extension** from the [Chrome Web Store](https://chromewebstore.google.com/detail/cortive/aebpbfkdpggpnigojbnhkcnemngjifia). It saves pages, passages and links with a right-click or a keyboard shortcut, and lets you search Gellius from any tab. If another browser is already connected to Gellius, approve the new one in Gellius's **Settings**.
 
-On first launch Gellius downloads its on-device search files (about 865 MB, from Hugging Face) and asks for Screen Recording, which it uses only when you take a screenshot capture.
+The search files are about 865 MB and come from Hugging Face, once.
 
 <details>
-<summary><b>Comfortable with Terminal?</b> Install with one line and skip steps 1–3.</summary>
+<summary><b>Prefer Terminal?</b> Install with one line instead of steps 1–2.</summary>
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KadenDevAi/cortive-releases/main/install.sh | bash
