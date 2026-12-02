@@ -12,7 +12,7 @@
 set -euo pipefail
 
 VERSION="0.2.5"
-SHA256="9930e414d445bb0f994fbfe8ee269902a1455718e45c8b2f86c760703d97289c"
+SHA256="ace08d72d41f7d41dd49693b5cde2f23729d9338d13d6fdbfce439f816f2acd3"
 URL="https://github.com/KadenDevAi/cortive-releases/releases/download/v${VERSION}/Gellius-${VERSION}.zip"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
