@@ -39,7 +39,7 @@ Needs 64-bit Windows 10 or 11.
 1. **Download** `Gellius_<version>_x64-setup.exe` from the [latest release](https://github.com/KadenDevAi/cortive-releases/releases/latest) and open it.
 2. **Windows SmartScreen warns you** ("Windows protected your PC"), because the beta installer isn't code-signed yet. Click **More info**, then **Run anyway**.
 3. **Agree to the terms.** The installer shows Gellius's terms of use, which include Microsoft's licence for the WebView2 component Gellius brings with it.
-4. **Choose Yes when Windows asks for permission.** Gellius uses it for one thing: a Windows Firewall rule that keeps its own copy of WebView2 (the part that draws its windows) off the internet. See [PRIVACY.md](PRIVACY.md#on-windows-the-part-of-windows-that-draws-cortives-windows).
+4. **Choose Yes when Windows asks for permission.** Gellius uses it for one thing: a Windows Firewall rule that keeps its own copy of WebView2 (the part that draws its windows) off the internet. See [PRIVACY.md](PRIVACY.md#on-windows-the-part-of-windows-that-draws-gelliuss-windows).
 5. **Add the Chrome extension** from the [Chrome Web Store](https://chromewebstore.google.com/detail/cortive/aebpbfkdpggpnigojbnhkcnemngjifia), the same one as on a Mac.
 
 On first launch Gellius downloads its on-device search files (about 865 MB, from Hugging Face). To see previews of iPhone (HEIC) photos, install Microsoft's free HEIF Image Extensions and HEVC Video Extensions. Updates arrive inside Gellius, like on a Mac.
