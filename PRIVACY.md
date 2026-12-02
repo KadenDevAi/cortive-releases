@@ -1,17 +1,17 @@
 # Privacy
 
-Cortive keeps what you capture on your computer. It has no account, no cloud service and no
+Gellius keeps what you capture on your computer. It has no account, no cloud service and no
 telemetry: no analytics, crash reports or usage statistics are sent anywhere.
 
-**On Windows, one connection is outside Cortive's control.** When Cortive starts, Windows'
+**On Windows, one connection is outside Gellius's control.** When Gellius starts, Windows'
 own Microsoft sign-in service contacts Microsoft's sign-in server (`login.live.com`) once.
-Cortive gives it nothing from your library, but the connection is made by Windows and
-encrypted, so Cortive can neither read it nor stop it. The Microsoft component that draws
-Cortive's windows would also contact Microsoft on its own, so Cortive's installer blocks it
+Gellius gives it nothing from your library, but the connection is made by Windows and
+encrypted, so Gellius can neither read it nor stop it. The Microsoft component that draws
+Gellius's windows would also contact Microsoft on its own, so Gellius's installer blocks it
 from the internet. Both are explained in
-[On Windows](#on-windows-the-part-of-windows-that-draws-cortives-windows).
+[On Windows](#on-windows-the-part-of-windows-that-draws-gelliuss-windows).
 
-This page lists every network connection Cortive makes, so you can check it yourself (for
+This page lists every network connection Gellius makes, so you can check it yourself (for
 example with Little Snitch, LuLu or `nettop`). If you see a connection that isn't listed
 here, it's a bug; please report it.
 
@@ -19,52 +19,52 @@ here, it's a bug; please report it.
 
 | What | When | Where | What is sent |
 |---|---|---|---|
-| Search files download | First launch, and again only if the files are missing or damaged | `huggingface.co` (files `embeddinggemma-2-Q8_0.gguf`, 310 MB, and `mmproj-embeddinggemma-2-Q8_0.gguf`, 555 MB, from a fixed commit of `ggml-org/embeddinggemma-2-GGUF`) | An ordinary file request with the user agent `Cortive/<version>`. Nothing from your library. |
-| Update check | A minute after launch, then every 12 hours while Cortive is open, if **Look for updates automatically** is on (Settings → About); and when you press **Check Now** | `github.com` (the public `KadenDevAi/cortive-releases` repository's `latest.json`, a small file naming the newest version) | An ordinary file request with the user agent `tauri-plugin-updater/<its version>`. Not your Cortive version, no ID, nothing from your library. |
-| Update download | Only when you press **Restart to Update** | `github.com` (that release's `Cortive.app.tar.gz`) | An ordinary file request, as above. |
+| Search files download | First launch, and again only if the files are missing or damaged | `huggingface.co` (files `embeddinggemma-2-Q8_0.gguf`, 310 MB, and `mmproj-embeddinggemma-2-Q8_0.gguf`, 555 MB, from a fixed commit of `ggml-org/embeddinggemma-2-GGUF`) | An ordinary file request with the user agent `Gellius/<version>`. Nothing from your library. |
+| Update check | A minute after launch, then every 12 hours while Gellius is open, if **Look for updates automatically** is on (Settings → About); and when you press **Check Now** | `github.com` (the public `KadenDevAi/cortive-releases` repository's `latest.json`, a small file naming the newest version) | An ordinary file request with the user agent `tauri-plugin-updater/<its version>`. Not your Gellius version, no ID, nothing from your library. |
+| Update download | Only when you press **Restart to Update** | `github.com` (that release's `Gellius.app.tar.gz`) | An ordinary file request, as above. |
 
 Those are the only connections the app makes on its own. Each search file is checked against a
-SHA-256 checksum before it is used. To turn the download off, start Cortive with
+SHA-256 checksum before it is used. To turn the download off, start Gellius with
 `CORTIVE_NO_MODEL_DOWNLOAD=1` and place the files in
 `~/Library/Application Support/Cortive/models` yourself. Without them, search by exact words
 still works; search by meaning and by image do not.
 
 Hugging Face sees your IP address and the time of the download, like any website. Its
 privacy policy applies to that request. The same goes for GitHub and the update check;
-turn **Look for updates automatically** off and Cortive only checks when you press
-**Check Now**. An update is installed only if it's signed with Cortive's key; one that
+turn **Look for updates automatically** off and Gellius only checks when you press
+**Check Now**. An update is installed only if it's signed with Gellius's key; one that
 isn't is refused and nothing changes.
 
 Things that open in your browser only when you click them, and are then ordinary browsing:
 - **Open source** on a capture, which reopens the page it came from.
 - The help link in the extension's settings.
 - **Report a Problem** (Settings → Help, or the menu bar icon), which opens a draft email
-  to cortiveai@gmail.com in your mail app with Cortive's version, macOS version and whether
+  to cortiveai@gmail.com in your mail app with Gellius's version, macOS version and whether
   search, Screen Recording and the extension are working. You see the draft and send it
-  yourself; Cortive sends nothing and attaches nothing.
+  yourself; Gellius sends nothing and attaches nothing.
 
 There is no license check yet. If one is added, it will be listed here before it ships,
 with a way to turn it off where that is possible.
 
-### On Windows: the part of Windows that draws Cortive's windows
+### On Windows: the part of Windows that draws Gellius's windows
 
-On Windows, Cortive's windows are drawn by Microsoft Edge WebView2. Left alone, WebView2
+On Windows, Gellius's windows are drawn by Microsoft Edge WebView2. Left alone, WebView2
 contacts Microsoft on its own, and an app can't switch all of that off: Microsoft's
-documentation says apps have no control over WebView2's diagnostic data. So Cortive doesn't
+documentation says apps have no control over WebView2's diagnostic data. So Gellius doesn't
 rely on switches alone. It shuts WebView2 off from the internet:
 
-- **Cortive brings its own copy of WebView2**, in the `webview2-fixed` folder inside Cortive's
+- **Gellius brings its own copy of WebView2**, in the `webview2-fixed` folder inside Gellius's
   own folder, instead of using the copy Windows shares between apps.
 - **The installer has Windows Firewall block that copy.** For each program in that folder it
-  adds an outgoing block rule named `Cortive WebView2 offline - …`. Adding a firewall rule
+  adds an outgoing block rule named `Gellius WebView2 offline - …`. Adding a firewall rule
   needs administrator rights, so this is the one step where Windows asks for permission; the
   installer says so first. Updates find the rules in place and don't ask again. Uninstalling
   removes them (and asks once more).
-- Cortive also turns off what it can inside WebView2: **SmartScreen**, which would send the
+- Gellius also turns off what it can inside WebView2: **SmartScreen**, which would send the
   addresses of pages shown to Microsoft, and **background networking and component
   downloads**.
 
-Nothing else changes. Cortive's pages are built into the app and never come from the network,
+Nothing else changes. Gellius's pages are built into the app and never come from the network,
 so its windows work the same. The connections in the table above are made by
 `cortive-desktop.exe`, not WebView2, and still work. The WebView2 that other apps use is a
 different file, and its rules and updates are untouched. Measured on Windows 10 with the block
@@ -73,12 +73,12 @@ the window, search and the browser extension worked as before.
 
 What the block doesn't cover:
 
-- **If you choose No at the permission prompt**, Cortive installs and works, but its WebView2
+- **If you choose No at the permission prompt**, Gellius installs and works, but its WebView2
   is not blocked. The installer tells you, and running it again asks again. Measured on
   Windows 10 without the block, with Windows' **Diagnostic data** setting at **Required**,
   over two and a half minutes from launch: WebView2 connected to a Microsoft 365 server
   within 15 seconds every time, and in one run also to an address in the range
-  `edge.microsoft.com` uses. Cortive gives WebView2 nothing from your library to send, but
+  `edge.microsoft.com` uses. Gellius gives WebView2 nothing from your library to send, but
   the connections are encrypted, so their contents can't be checked.
 - **If the installer is started from inside a Microsoft Store app** instead of File Explorer
   or your browser's downloads, Windows can keep the installed files in that app's private
@@ -88,18 +88,18 @@ What the block doesn't cover:
   the rules exist but nothing enforces them.
 - **Windows' own sign-in service.** WebView2 can't reach the internet, but it can still ask
   other parts of Windows for things, and one of them goes online itself. Measured on Windows
-  10 by watching every connection on the PC: about 7 seconds after Cortive starts, the
+  10 by watching every connection on the PC: about 7 seconds after Gellius starts, the
   Windows service "Microsoft Account Sign-in Assistant" (`wlidsvc`) connected to Microsoft's
-  sign-in server, `login.live.com`, in 31 of 32 launches. It did not when Cortive wasn't
-  started, nor when Cortive was started without WebView2. WebView2 starts that service
+  sign-in server, `login.live.com`, in 31 of 32 launches. It did not when Gellius wasn't
+  started, nor when Gellius was started without WebView2. WebView2 starts that service
   itself each time, and none of eleven sets of WebView2 switches stopped it, including the
   names its own files use for this request. The request is the service's own (WebView2 most likely asks it for a
-  token that identifies the device for diagnostic data, which then can't be sent). Cortive
+  token that identifies the device for diagnostic data, which then can't be sent). Gellius
   hands WebView2 nothing from your library, but the connection is encrypted and made by
-  Windows, so Cortive can neither read it nor block it without breaking Microsoft sign-in
+  Windows, so Gellius can neither read it nor block it without breaking Microsoft sign-in
   for the whole PC. In 3 of those launches Windows' diagnostics service (`DiagTrack`) also
   connected to Microsoft within half a minute; it does that on its own schedule too, so
-  whether Cortive's start caused it is not known. Windows' **Diagnostic data viewer**
+  whether Gellius's start caused it is not known. Windows' **Diagnostic data viewer**
   (Settings → Privacy → Diagnostics & feedback) shows what that service sends.
 - **Looking up a name.** WebView2 asks your local network for a machine named `wpad` (how
   Windows looks for a proxy), and before connecting it may ask your network's DNS service for
@@ -107,14 +107,14 @@ What the block doesn't cover:
   but not the lookups, which carry a name and nothing else.
 
 A crash report from WebView2 would be sent by those same blocked programs, so it can't leave
-either: with one WebView2 process ended abruptly, nothing in Cortive connected anywhere in the
-70 seconds that followed. WebView2's own network log of a launch lists only Cortive's built-in
-pages and no outside address. Because this copy is Cortive's, Microsoft doesn't update it; each Cortive release
+either: with one WebView2 process ended abruptly, nothing in Gellius connected anywhere in the
+70 seconds that followed. WebView2's own network log of a launch lists only Gellius's built-in
+pages and no outside address. Because this copy is Gellius's, Microsoft doesn't update it; each Gellius release
 ships the newest one.
 
 To check it yourself: the rules are listed in **Windows Defender Firewall with Advanced
 Security → Outbound Rules**, and Resource Monitor (Network tab) or Microsoft's TCPView shows
-the connections of the `msedgewebview2.exe` processes Cortive starts. There should be none.
+the connections of the `msedgewebview2.exe` processes Gellius starts. There should be none.
 
 ## Connections inside your computer
 
@@ -127,10 +127,10 @@ between 3456 and 3471. This traffic never leaves your computer.
   running as you could reach it, but they could already read your library file directly.
 - A search returns at most 50 results.
 - On first contact the extension asks the app for a pairing secret. The browser tells the
-  app which extension is asking, and a web page can't pretend to be one. Cortive's own
+  app which extension is asking, and a web page can't pretend to be one. Gellius's own
   extension from the Chrome Web Store is trusted when it asks; any other extension, even the
   first to ask (a copy added by hand, or someone else's), has to be allowed by you in
-  Settings → Chrome Extension, and Cortive tells you when one asks.
+  Settings → Chrome Extension, and Gellius tells you when one asks.
   Every later request is signed with the secret. Reset in Settings disconnects every
   browser and makes a new secret.
 
@@ -149,11 +149,11 @@ What the extension sends to the app:
 | "You saved this" check | Only if you turned on "Tell me when I've already saved a page": about 1.5 s after a page finishes loading | The page address, title and up to 12,000 characters of its text. The app compares it with your library and answers; it does **not** store the page |
 | Duplicate check | Before a capture is sent | A hash of the capture's text and address |
 | Search | When you search from the extension | Your search text |
-| Health check | Every 30 seconds while the browser runs, and before each of the above | Only that it is the Cortive extension |
+| Health check | Every 30 seconds while the browser runs, and before each of the above | Only that it is the Gellius extension |
 
 ### Search for AI agents on your computer
 
-While the app runs, it also answers searches from AI agents on the same computer. The Cortive
+While the app runs, it also answers searches from AI agents on the same computer. The Gellius
 memory plugin for the Hermes agent uses it so its searches understand meaning, ranked exactly
 like the app's own.
 
@@ -161,7 +161,7 @@ like the app's own.
   `~/Library/Application Support/Cortive/agent/search.sock`. Only your macOS account can use
   it: the folder and the socket are readable by you alone, and connections from any other user
   are refused.
-- **On Windows** it is a named pipe with a random name, which Cortive writes to
+- **On Windows** it is a named pipe with a random name, which Gellius writes to
   `%LOCALAPPDATA%\cortive-ai\agent\search.pipe`, a file only your Windows account can read.
   The pipe itself admits only your account, refuses connections from other computers, drops a
   connection from a program running as anyone else, and won't start if another program has
@@ -179,7 +179,7 @@ On your Mac, in your user account:
 
 - **Library:** `~/Library/Application Support/cortive-ai/cortive.db` (SQLite). It holds the
   text of your captures, screenshots, notes, links, collections and the search vectors.
-- **Upgrade backups:** before Cortive changes the library's format it saves a copy next to
+- **Upgrade backups:** before Gellius changes the library's format it saves a copy next to
   it (`cortive.db.bak…`); the three newest are kept, and none longer than 30 days, so a
   capture you delete doesn't outlive Recently Deleted in a backup.
 - **Deleting:** a capture deleted for good (Delete Now, Empty, or after its 30 days in
@@ -189,6 +189,9 @@ On your Mac, in your user account:
 - **Usage counts:** per day, how many searches you made, how many saved items you opened
   and how often you opened a source, in the library. Never what you searched for, saved or
   opened, and never sent anywhere. Settings → Your Use shows them.
+- **Folder names:** Gellius was called Cortive before version 0.2.5. Its folders keep that
+  name (`Cortive`, `cortive-ai`, `cortive.db`), so libraries from earlier versions stay where
+  they are.
 - **Search files:** `~/Library/Application Support/Cortive/models`.
 - **Pairing secret, paired extensions, shortcuts and logs:** `~/Library/Application Support/Cortive/`.
   The secret and pairing files are readable only by your user. Logs (`cortive.<date>.log`,
@@ -205,17 +208,17 @@ On Windows, in your user account:
 
 - **Library and upgrade backups:** `%APPDATA%\cortive-ai\` (the same files as on a Mac).
 - **Search files, pairing secret, paired extensions, shortcuts and logs:**
-  `%LOCALAPPDATA%\cortive-ai\`, with the search files in its `models` folder. Cortive sets
+  `%LOCALAPPDATA%\cortive-ai\`, with the search files in its `models` folder. Gellius sets
   both `cortive-ai` folders, and the pairing files, so that only your Windows account can open
   them, whatever other programs have allowed on your user folder. (An administrator can still
   take them over, as on any PC.)
 - **The window component's own storage** (WebView2): `%LOCALAPPDATA%\com.cortive.desktop\`.
-- **Cortive itself**, with its own copy of WebView2: `%LOCALAPPDATA%\Cortive\`, plus the
-  Windows Firewall rules named `Cortive WebView2 offline - …` (see
-  [On Windows](#on-windows-the-part-of-windows-that-draws-cortives-windows)).
+- **Gellius itself**, with its own copy of WebView2: `%LOCALAPPDATA%\Gellius\`, plus the
+  Windows Firewall rules named `Gellius WebView2 offline - …` (see
+  [On Windows](#on-windows-the-part-of-windows-that-draws-gelliuss-windows)).
 - **Open at login**, if on, is listed in Settings → Apps → Startup.
 
-Cortive does not encrypt the library itself. It is protected the way other files in your
+Gellius does not encrypt the library itself. It is protected the way other files in your
 account are: by your macOS login and, if you turn it on, FileVault; on Windows, by your
 Windows sign-in and, if it's on, BitLocker or device encryption. Exports you save
 (Markdown, JSON, images) are ordinary files in the folder you choose.
@@ -237,7 +240,7 @@ extension's short copy.
 - **Screenshots:** only the region you pick in the macOS screenshot tool. The app also
   reads the name of the app in front and the title of its front window, so the capture can
   say where it came from. macOS requires Screen Recording permission for both the
-  screenshot and the window title; that is the only reason Cortive asks for it.
+  screenshot and the window title; that is the only reason Gellius asks for it.
 - **Clipboard:** only when you press the clipboard shortcut.
 - **Files:** only files you import and folders you choose to watch.
 - **Text in images and scanned PDFs** is read with Apple's Vision framework, on your Mac.
@@ -246,29 +249,29 @@ On Windows:
 
 - **Screenshots:** only the area you pick in Windows' own screen picker. Windows hands the
   picture over on the clipboard, so after a screenshot the clipboard holds that picture.
-  Cortive also reads the name of the program in front and the title of its window, so the
+  Gellius also reads the name of the program in front and the title of its window, so the
   capture can say where it came from; Windows doesn't ask permission for that.
 - **Text in images and scanned PDFs** is read with Windows' own text recognition, and voice
   memos are decoded with Windows' own audio support, all on your PC.
 
 ## Removing everything
 
-In Cortive: **Settings → Delete All Data** removes the library, backups, pairing, settings,
+In Gellius: **Settings → Delete All Data** removes the library, backups, pairing, settings,
 logs and card previews (and, if you choose, the search files), turns off opening at login,
 and quits. On Windows it also removes the window component's storage
-(`%LOCALAPPDATA%\com.cortive.desktop`) a few seconds after Cortive has closed: WebView2 keeps
+(`%LOCALAPPDATA%\com.cortive.desktop`) a few seconds after Gellius has closed: WebView2 keeps
 copies of the card previews in its files until then.
 Then, in the extension's settings, **Reset Local History**, remove the extension, and drag
-Cortive to the Trash.
+Gellius to the Trash.
 
-By hand: quit Cortive, delete `~/Library/Application Support/cortive-ai`,
+By hand: quit Gellius, delete `~/Library/Application Support/cortive-ai`,
 `~/Library/Application Support/Cortive` and `~/Library/WebKit/com.cortive.desktop` (the card
 previews), remove the app, and remove the browser extension.
 
-On Windows: after **Delete All Data** and the extension steps, uninstall Cortive in
+On Windows: after **Delete All Data** and the extension steps, uninstall Gellius in
 **Settings → Apps → Installed apps**. Windows asks for permission once more, to remove the
 firewall rules. Or skip Delete All Data and tick **Delete the application data** in the
 uninstaller: it removes the library, the search files and the window component's storage too.
-Unticked, the uninstaller leaves them, so a reinstall finds your library. By hand: quit Cortive, delete `%APPDATA%\cortive-ai`,
-`%LOCALAPPDATA%\cortive-ai` and `%LOCALAPPDATA%\com.cortive.desktop`, uninstall Cortive, and
+Unticked, the uninstaller leaves them, so a reinstall finds your library. By hand: quit Gellius, delete `%APPDATA%\cortive-ai`,
+`%LOCALAPPDATA%\cortive-ai` and `%LOCALAPPDATA%\com.cortive.desktop`, uninstall Gellius, and
 remove the browser extension.
