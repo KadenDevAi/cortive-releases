@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs Gellius, the private knowledge base for your Mac.
 #
-#   curl -fsSL https://raw.githubusercontent.com/KadenDevAi/cortive-releases/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/KadenDevAi/gellius-releases/main/install.sh | bash
 #
 # What it does, so you can check before running it:
 #   1. Downloads Gellius-<version>.zip from this repository's GitHub release.
@@ -13,7 +13,7 @@ set -euo pipefail
 
 VERSION="0.2.5"
 SHA256="ace08d72d41f7d41dd49693b5cde2f23729d9338d13d6fdbfce439f816f2acd3"
-URL="https://github.com/KadenDevAi/cortive-releases/releases/download/v${VERSION}/Gellius-${VERSION}.zip"
+URL="https://github.com/KadenDevAi/gellius-releases/releases/download/v${VERSION}/Gellius-${VERSION}.zip"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
 fail() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
@@ -30,7 +30,7 @@ say "Downloading Gellius $VERSION…"
 curl -fL --progress-bar -o "$TMP/Gellius.zip" "$URL" || fail "Download failed. Check your connection and try again."
 
 say "Checking the download…"
-echo "$SHA256  $TMP/Gellius.zip" | shasum -a 256 -c --status || fail "The download doesn't match its checksum, so it wasn't installed. Try again; if it keeps happening, report it at https://github.com/KadenDevAi/cortive-releases/issues"
+echo "$SHA256  $TMP/Gellius.zip" | shasum -a 256 -c --status || fail "The download doesn't match its checksum, so it wasn't installed. Try again; if it keeps happening, report it at https://github.com/KadenDevAi/gellius-releases/issues"
 
 ditto -x -k "$TMP/Gellius.zip" "$TMP/unzipped"
 [ -d "$TMP/unzipped/Gellius.app" ] || fail "The download didn't contain Gellius.app."
