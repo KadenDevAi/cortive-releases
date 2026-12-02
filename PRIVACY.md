@@ -20,7 +20,7 @@ here, it's a bug; please report it.
 | What | When | Where | What is sent |
 |---|---|---|---|
 | Search files download | First launch, and again only if the files are missing or damaged | `huggingface.co` (files `embeddinggemma-2-Q8_0.gguf`, 310 MB, and `mmproj-embeddinggemma-2-Q8_0.gguf`, 555 MB, from a fixed commit of `ggml-org/embeddinggemma-2-GGUF`) | An ordinary file request with the user agent `Gellius/<version>`. Nothing from your library. |
-| Update check | A minute after launch, then every 12 hours while Gellius is open, if **Look for updates automatically** is on (Settings → About); and when you press **Check Now** | `github.com` (the public `KadenDevAi/cortive-releases` repository's `latest.json`, a small file naming the newest version) | An ordinary file request with the user agent `tauri-plugin-updater/<its version>`. Not your Gellius version, no ID, nothing from your library. |
+| Update check | A minute after launch, then every 12 hours while Gellius is open, if **Look for updates automatically** is on (Settings → About); and when you press **Check Now** | `github.com` (the public `KadenDevAi/gellius-releases` repository's `latest.json`, a small file naming the newest version; versions before 0.2.6 ask for it under the repository's old name, and GitHub forwards the request) | An ordinary file request with the user agent `tauri-plugin-updater/<its version>`. Not your Gellius version, no ID, nothing from your library. |
 | Update download | Only when you press **Restart to Update** | `github.com` (that release's `Gellius.app.tar.gz`) | An ordinary file request, as above. |
 
 Those are the only connections the app makes on its own. Each search file is checked against a

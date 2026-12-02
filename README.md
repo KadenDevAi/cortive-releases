@@ -8,7 +8,7 @@ This repository holds Gellius's downloads and release notes. Gellius is free dur
 
 ## Install on a Mac
 
-<a href="https://github.com/KadenDevAi/cortive-releases/releases/latest/download/Gellius.dmg"><img src="docs/download-button.png" alt="Download Gellius for Mac: free beta, Apple silicon, macOS 14 or later" width="374"></a>
+<a href="https://github.com/KadenDevAi/gellius-releases/releases/latest/download/Gellius.dmg"><img src="docs/download-button.png" alt="Download Gellius for Mac: free beta, Apple silicon, macOS 14 or later" width="374"></a>
 
 Needs an Apple silicon Mac (M1 or later) with macOS 14 Sonoma or later.
 
@@ -23,7 +23,7 @@ The search files are about 865 MB and come from Hugging Face, once.
 <summary><b>Prefer Terminal?</b> Install with one line instead of steps 1–2.</summary>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/KadenDevAi/cortive-releases/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KadenDevAi/gellius-releases/main/install.sh | bash
 ```
 
 It downloads the latest release from this page, checks it against its SHA-256 checksum, puts Gellius in Applications and opens it. [Read the script](install.sh) first if you like; it's short.
@@ -34,7 +34,7 @@ It downloads the latest release from this page, checks it against its SHA-256 ch
 
 Needs 64-bit Windows 10 or 11.
 
-1. **Download** `Gellius_<version>_x64-setup.exe` from the [latest release](https://github.com/KadenDevAi/cortive-releases/releases/latest) and open it.
+1. **Download** `Gellius_<version>_x64-setup.exe` from the [latest release](https://github.com/KadenDevAi/gellius-releases/releases/latest) and open it.
 2. **Windows SmartScreen warns you** ("Windows protected your PC"), because the beta installer isn't code-signed yet. Click **More info**, then **Run anyway**.
 3. **Agree to the terms.** The installer shows Gellius's terms of use, which include Microsoft's licence for the WebView2 component Gellius brings with it.
 4. **Choose Yes when Windows asks for permission.** Gellius uses it for one thing: a Windows Firewall rule that keeps its own copy of WebView2 (the part that draws its windows) off the internet. See [PRIVACY.md](PRIVACY.md#on-windows-the-part-of-windows-that-draws-gelliuss-windows).
@@ -57,6 +57,6 @@ hermes config set memory.provider gellius
 
 ## Feedback
 
-Report problems in [Issues](https://github.com/KadenDevAi/cortive-releases/issues), or use **Report a Problem** in Gellius (Settings → Help), which drafts an email to cortiveai@gmail.com.
+Report problems in [Issues](https://github.com/KadenDevAi/gellius-releases/issues), or use **Report a Problem** in Gellius (Settings → Help), which drafts an email to cortiveai@gmail.com.
 
 © 2026 Kaden Desmarais. Gellius is free to use during the beta; the app's source code is not public.
