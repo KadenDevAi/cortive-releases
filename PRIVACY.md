@@ -19,14 +19,15 @@ here, it's a bug; please report it.
 
 | What | When | Where | What is sent |
 |---|---|---|---|
-| Search files download | First launch, and again only if the files are missing or damaged | `huggingface.co` (files `embeddinggemma-2-Q8_0.gguf`, 310 MB, and `mmproj-embeddinggemma-2-Q8_0.gguf`, 555 MB, from a fixed commit of `ggml-org/embeddinggemma-2-GGUF`) | An ordinary file request with the user agent `Gellius/<version>`. Nothing from your library. |
+| Search files download | First launch, and again only if the files are missing or damaged | `huggingface.co` (files `embeddinggemma-2-Q8_0.gguf`, 310 MB, and `mmproj-embeddinggemma-2-Q8_0.gguf`, 555 MB, from a fixed commit of `ggml-org/embeddinggemma-2-GGUF`), which hands the download to its own file servers under `hf.co` (seen in December 2026: `us.aws.cdn.hf.co`, on Amazon Web Services) | An ordinary file request with the user agent `Gellius/<version>`. Nothing from your library. |
 | Update check | A minute after launch, then every 12 hours while Gellius is open, if **Look for updates automatically** is on (Settings → About); and when you press **Check Now** | `github.com` (the public `KadenDevAi/gellius-releases` repository's `latest.json`, a small file naming the newest version; versions before 0.2.6 ask for it under the repository's old name, and GitHub forwards the request) | An ordinary file request with the user agent `tauri-plugin-updater/<its version>`. Not your Gellius version, no ID, nothing from your library. |
 | Update download | Only when you press **Restart to Update** | `github.com` (that release's `Gellius.app.tar.gz`) | An ordinary file request, as above. |
+| Licence check (Gellius Pro) | Only while a licence key is saved (Settings → Gellius Pro): when you paste it, about once a week after that, when you press **Check Again**, and when you press **Remove Key** (to free the key for another computer). Never without a key. | `api.polar.sh` (Polar, the store that sells Gellius Pro) | The key, Gellius's public store ID, and a random ID made for this computer when the key was pasted (or the ID Polar gave that registration), with the user agent `Gellius/<version>`. Nothing about you or your library. |
 
 Those are the only connections the app makes on its own. Each search file is checked against a
 SHA-256 checksum before it is used. To turn the download off, start Gellius with
 `CORTIVE_NO_MODEL_DOWNLOAD=1` and place the files in
-`~/Library/Application Support/Cortive/models` yourself. Without them, search by exact words
+`~/Library/Application Support/Gellius/models` yourself. Without them, search by exact words
 still works; search by meaning and by image do not.
 
 Hugging Face sees your IP address and the time of the download, like any website. Its
@@ -39,12 +40,15 @@ Things that open in your browser only when you click them, and are then ordinary
 - **Open source** on a capture, which reopens the page it came from.
 - The help link in the extension's settings.
 - **Report a Problem** (Settings → Help, or the menu bar icon), which opens a draft email
-  to cortiveai@gmail.com in your mail app with Gellius's version, macOS version and whether
+  to support@gellius.app in your mail app with Gellius's version, macOS version and whether
   search, Screen Recording and the extension are working. You see the draft and send it
   yourself; Gellius sends nothing and attaches nothing.
 
-There is no license check yet. If one is added, it will be listed here before it ships,
-with a way to turn it off where that is possible.
+During the beta every Pro feature is free, and Gellius only contacts the store if you paste a
+licence key (a lifetime licence can be bought before the paid launch). The licence check is
+the one connection above. Free users never make it; to stop it, remove your key. A key that
+checked out keeps Pro on for 30 days without a connection (a lifetime key, for good), and if
+Pro ends nothing you saved is deleted.
 
 ### On Windows: the part of Windows that draws Gellius's windows
 
@@ -130,16 +134,22 @@ between 3456 and 3471. This traffic never leaves your computer.
   app which extension is asking, and a web page can't pretend to be one. Gellius's own
   extension from the Chrome Web Store is trusted when it asks; any other extension, even the
   first to ask (a copy added by hand, or someone else's), has to be allowed by you in
-  Settings → Chrome Extension, and Gellius tells you when one asks.
-  Every later request is signed with the secret. Reset in Settings disconnects every
+  Settings → Browser Extension (Chrome Extension on Windows), and Gellius tells you when one
+  asks. Every later request is signed with the secret. Reset in Settings disconnects every
   browser and makes a new secret.
+- **Gellius for Safari** comes inside Gellius on a Mac and pairs another way, with no approve
+  step: Gellius leaves its port and secret in a file only it and its own Safari extension can
+  open (see [What is stored, and where](#what-is-stored-and-where)), and a small helper inside Gellius hands
+  them to the extension. Safari lets an extension talk only to the helper packaged with it.
+  After that, Gellius for Safari works like the Chrome extension: it talks only to Gellius on
+  this Mac and sends the same things, listed below.
 
 The extension reads no page and sends nothing until you press **Allow** on its welcome page,
 which opens when it's installed and says what it reads. After that, it reads a page only
 when you save it, unless you turn on "Tell me when I've already saved a page" (on the
 welcome page or in the extension's settings), which is off until you do. The extension has
-no access to any website until you save from one; turning the check on asks Chrome to let it
-read the sites you visit, and turning it off gives that access back.
+no access to any website until you save from one; turning the check on asks your browser to let
+it read the sites you visit, and turning it off gives that access back.
 
 What the extension sends to the app:
 
@@ -158,29 +168,63 @@ memory plugin for the Hermes agent uses it so its searches understand meaning, r
 like the app's own.
 
 - **On a Mac** it is a private socket file,
-  `~/Library/Application Support/Cortive/agent/search.sock`. Only your macOS account can use
+  `~/Library/Application Support/Gellius/agent/search.sock`. Only your macOS account can use
   it: the folder and the socket are readable by you alone, and connections from any other user
   are refused.
 - **On Windows** it is a named pipe with a random name, which Gellius writes to
-  `%LOCALAPPDATA%\cortive-ai\agent\search.pipe`, a file only your Windows account can read.
+  `%LOCALAPPDATA%\Gellius Data\agent\search.pipe`, a file only your Windows account can read.
   The pipe itself admits only your account, refuses connections from other computers, drops a
   connection from a program running as anyone else, and won't start if another program has
   already taken its name.
 - Either way, that is the same set of programs that can already read your library file, so it
   opens nothing new. It is not a network port: web pages and other computers can't reach it.
-- It does one thing: search. It can't save, change or delete anything, and its answer is only
-  capture ids and match scores, never titles, text or file paths.
+- A search can't save, change or delete anything, and its answer is only capture ids and
+  match scores, never titles, text or file paths.
 - What is sent to it is the search text. Searches through it aren't counted in your search
   history, and the search text is never written to the log.
+- It also answers Gellius's MCP server (below), and only while you allow AI apps.
+
+### AI apps (MCP)
+
+Claude, Cursor and other AI apps can read your library through Gellius's MCP server, **only
+after you turn on Settings → AI Apps → Let AI apps read my library** (it is off until you do).
+
+- An AI app starts Gellius itself as `Gellius --mcp` and talks to it through standard input and
+  output. Gellius opens no network port for this. In that mode it opens no window and reads
+  nothing itself: it passes each request to the running app over the private channel above,
+  so it works only while Gellius is open.
+- It can search, read a save's text, and list your collections. It can't save, change or
+  delete anything.
+- Passwords, PINs, keys, tokens and card numbers are replaced with
+  `[hidden: looks like a password or key]` before anything leaves Gellius. A search whose words
+  match a save only inside such a secret leaves that save out, so the answer can't confirm a
+  guessed password. Masking recognises common ways of writing secrets. It can miss unusual ones,
+  and a password that is a plain word can still be confirmed by guessing that exact word.
+- Saved files are named, never located: an AI app gets the file name, not its folder.
+- **Keep Out of AI Apps** in Settings leaves whole kinds of saves, collections and sites out of
+  every answer, titles included.
+- **What AI Apps Read** in Settings lists, for 90 days, each time an AI app searched or read,
+  the app's name and which saves it was shown. That list is kept in the library
+  (`agent_reads`), and **Clear** empties it. What was searched for isn't kept.
+- **Connect** (Claude, Cursor) adds one entry, named `gellius`, to that app's own list of MCP
+  servers (`~/Library/Application Support/Claude/claude_desktop_config.json` or
+  `~/.cursor/mcp.json`; `%APPDATA%\Claude\…` on Windows) and changes nothing else there.
+  **Disconnect** removes it.
+- **The Claude extension** (`Gellius.mcpb`, attached to each release) is the same thing packed
+  for Claude's Extensions settings: it starts the installed Gellius with `--mcp`, as above,
+  and makes no connection of its own.
+- What an AI app does with what it reads is up to that app. Most send it to their AI model's
+  servers on the internet, under that app's own privacy terms. Your settings are kept in
+  `agent_access.json` in the folder with the pairing secret.
 
 ## What is stored, and where
 
 On your Mac, in your user account:
 
-- **Library:** `~/Library/Application Support/cortive-ai/cortive.db` (SQLite). It holds the
+- **Library:** `~/Library/Application Support/Gellius Library/gellius.db` (SQLite). It holds the
   text of your captures, screenshots, notes, links, collections and the search vectors.
 - **Upgrade backups:** before Gellius changes the library's format it saves a copy next to
-  it (`cortive.db.bak…`); the three newest are kept, and none longer than 30 days, so a
+  it (`gellius.db.bak…`); the three newest are kept, and none longer than 30 days, so a
   capture you delete doesn't outlive Recently Deleted in a backup.
 - **Deleting:** a capture deleted for good (Delete Now, Empty, or after its 30 days in
   Recently Deleted) is overwritten in the library file, not just marked free, and its words
@@ -189,30 +233,46 @@ On your Mac, in your user account:
 - **Usage counts:** per day, how many searches you made, how many saved items you opened
   and how often you opened a source, in the library. Never what you searched for, saved or
   opened, and never sent anywhere. Settings → Your Use shows them.
-- **Folder names:** Gellius was called Cortive before version 0.2.5. Its folders keep that
-  name (`Cortive`, `cortive-ai`, `cortive.db`), so libraries from earlier versions stay where
-  they are.
-- **Search files:** `~/Library/Application Support/Cortive/models`.
-- **Pairing secret, paired extensions, shortcuts and logs:** `~/Library/Application Support/Cortive/`.
-  The secret and pairing files are readable only by your user. Logs (`cortive.<date>.log`,
+- **Folder names:** Gellius was called Cortive before version 0.2.5, and until 0.2.6 its
+  folders kept that name (`Cortive`, `cortive-ai`, `cortive.db`). The first time 0.2.6 or later
+  starts, it renames them to the names here, on the same disk, so nothing is copied. If a
+  folder can't be renamed, Gellius keeps using it under its old name, and Delete All Data
+  removes it too.
+- **Search files:** `~/Library/Application Support/Gellius/models`.
+- **Pairing secret, paired extensions, shortcuts and logs:** `~/Library/Application Support/Gellius/`.
+  The secret and pairing files are readable only by your user. Logs (`gellius.<date>.log`,
   the last 7 days) hold timings, counts, errors and file names, never the text you saved or
   searched for.
+- **Safari pairing:** `~/Library/Group Containers/D7VR77BQHY.app.gellius/safari-pairing.json`,
+  readable only by your user, and by Gellius for Safari: the port Gellius listens on and the
+  pairing secret, nothing else. Gellius rewrites it when it starts and when you reset
+  pairing, and Delete All Data removes it. Dragging Gellius to the Trash doesn't: macOS keeps
+  that folder until you delete it.
+- **Gellius Pro:** `licence.json` in the same folder, readable only by your user: whether
+  you used a beta build, when a trial started, the latest date Gellius has seen (so moving
+  the clock back doesn't stretch a trial), and, if you pasted one, your licence key and when
+  it last checked out. Nothing about your library. The file is sealed with this computer's own
+  ID (its hardware UUID; on Windows, its machine GUID), so it can't be edited or copied to
+  another computer to unlock Pro there. That ID is only used for the seal: it isn't saved,
+  logged or sent anywhere.
 - **Open at login**, if on, is listed in System Settings → General → Login Items.
 - **Card previews:** a picture of the first page of each PDF and each recording's waveform,
   so the Library doesn't redraw them every time. They are kept in the window's own storage
-  (`~/Library/WebKit/com.cortive.desktop`), not in the folders above. A preview is forgotten
+  (`~/Library/WebKit/app.gellius.desktop`; `com.cortive.desktop` before 0.2.6, moved on the
+  first start of 0.2.6), not in the folders above. A preview is forgotten
   when its capture is deleted for good (at once, or after its 30 days in Recently Deleted,
   the next time the Library opens), and all of them by Delete All Data.
 
 On Windows, in your user account:
 
-- **Library and upgrade backups:** `%APPDATA%\cortive-ai\` (the same files as on a Mac).
-- **Search files, pairing secret, paired extensions, shortcuts and logs:**
-  `%LOCALAPPDATA%\cortive-ai\`, with the search files in its `models` folder. Gellius sets
-  both `cortive-ai` folders, and the pairing files, so that only your Windows account can open
+- **Library and upgrade backups:** `%APPDATA%\Gellius Library\` (the same files as on a Mac).
+- **Search files, pairing secret, paired extensions, shortcuts, the Gellius Pro file and logs:**
+  `%LOCALAPPDATA%\Gellius Data\`, with the search files in its `models` folder. (The program
+  itself is in `%LOCALAPPDATA%\Gellius`.) Gellius sets both of its folders, and the pairing files, so that only your Windows account can open
   them, whatever other programs have allowed on your user folder. (An administrator can still
   take them over, as on any PC.)
-- **The window component's own storage** (WebView2): `%LOCALAPPDATA%\com.cortive.desktop\`.
+- **The window component's own storage** (WebView2): `%LOCALAPPDATA%\app.gellius.desktop\`
+  (`com.cortive.desktop` before 0.2.6, moved on the first start of 0.2.6).
 - **Gellius itself**, with its own copy of WebView2: `%LOCALAPPDATA%\Gellius\`, plus the
   Windows Firewall rules named `Gellius WebView2 offline - …` (see
   [On Windows](#on-windows-the-part-of-windows-that-draws-gelliuss-windows)).
@@ -223,7 +283,8 @@ account are: by your macOS login and, if you turn it on, FileVault; on Windows, 
 Windows sign-in and, if it's on, BitLocker or device encryption. Exports you save
 (Markdown, JSON, images) are ordinary files in the folder you choose.
 
-In the browser, in the extension's own storage (`chrome.storage.local`):
+In the browser, in the extension's own storage (`chrome.storage.local`, or Safari's
+equivalent for Gellius for Safari):
 
 - **Unsent captures**, in full, until the app has received them (for example while the app
   is closed). The extension tries again every 30 seconds.
@@ -243,6 +304,14 @@ extension's short copy.
   screenshot and the window title; that is the only reason Gellius asks for it.
 - **Clipboard:** only when you press the clipboard shortcut.
 - **Files:** only files you import and folders you choose to watch.
+- **Browser bookmarks, for Settings → Import:** opening Import looks in the usual places
+  for Chrome, Edge, Brave, Vivaldi and Firefox (on Windows too) to see which browsers have a
+  bookmarks file, and reads Chrome-family browsers' `Local State` file only for the names
+  of their profiles, so each can have a button. A bookmarks file itself is read only when
+  you click its button or choose the file. Firefox keeps bookmarks in the same database as
+  its browsing history (`places.sqlite`), so to read it Gellius copies that database to a
+  temporary folder only your account can open, reads the bookmarks (never the history),
+  and deletes the copy straight away. Import reads files only: it fetches no pages.
 - **Text in images and scanned PDFs** is read with Apple's Vision framework, on your Mac.
 
 On Windows:
@@ -259,19 +328,20 @@ On Windows:
 In Gellius: **Settings → Delete All Data** removes the library, backups, pairing, settings,
 logs and card previews (and, if you choose, the search files), turns off opening at login,
 and quits. On Windows it also removes the window component's storage
-(`%LOCALAPPDATA%\com.cortive.desktop`) a few seconds after Gellius has closed: WebView2 keeps
+(`%LOCALAPPDATA%\app.gellius.desktop`) a few seconds after Gellius has closed: WebView2 keeps
 copies of the card previews in its files until then.
 Then, in the extension's settings, **Reset Local History**, remove the extension, and drag
 Gellius to the Trash.
 
-By hand: quit Gellius, delete `~/Library/Application Support/cortive-ai`,
-`~/Library/Application Support/Cortive` and `~/Library/WebKit/com.cortive.desktop` (the card
-previews), remove the app, and remove the browser extension.
+By hand: quit Gellius, delete `~/Library/Application Support/Gellius Library`,
+`~/Library/Application Support/Gellius`, `~/Library/WebKit/app.gellius.desktop` (the card
+previews) and `~/Library/Group Containers/D7VR77BQHY.app.gellius` (the Safari pairing), remove
+the app, and remove the browser extension. Gellius for Safari goes with the app.
 
 On Windows: after **Delete All Data** and the extension steps, uninstall Gellius in
 **Settings → Apps → Installed apps**. Windows asks for permission once more, to remove the
 firewall rules. Or skip Delete All Data and tick **Delete the application data** in the
 uninstaller: it removes the library, the search files and the window component's storage too.
-Unticked, the uninstaller leaves them, so a reinstall finds your library. By hand: quit Gellius, delete `%APPDATA%\cortive-ai`,
-`%LOCALAPPDATA%\cortive-ai` and `%LOCALAPPDATA%\com.cortive.desktop`, uninstall Gellius, and
+Unticked, the uninstaller leaves them, so a reinstall finds your library. By hand: quit Gellius, delete `%APPDATA%\Gellius Library`,
+`%LOCALAPPDATA%\Gellius Data` and `%LOCALAPPDATA%\app.gellius.desktop`, uninstall Gellius, and
 remove the browser extension.
