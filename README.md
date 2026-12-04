@@ -42,7 +42,20 @@ Needs 64-bit Windows 10 or 11.
 
 On first launch Gellius downloads its on-device search files (about 865 MB, from Hugging Face). To see previews of iPhone (HEIC) photos, install Microsoft's free HEIF Image Extensions and HEVC Video Extensions. Updates arrive inside Gellius, like on a Mac.
 
-## Use Gellius as your AI agent's memory
+## Use Gellius with Claude and other AI apps (MCP)
+
+Gellius has a local MCP server, so AI apps on your Mac can search and read what you saved. It's read-only and off until you turn on **Let AI apps read my library** in Gellius's **Settings ▸ AI Apps**. It opens no network port: the AI app starts Gellius's own program, which talks only to the Gellius app running on your Mac.
+
+- **Claude (desktop app):** download [Gellius.mcpb](https://github.com/KadenDevAi/gellius-releases/releases/latest/download/Gellius.mcpb), open it and choose **Install**. Then ask Claude about something you saved.
+- **Codex, Claude Code, Gemini CLI, Zed, Goose, Jan and other apps that run a local MCP server:** copy the setup from **Settings ▸ AI Apps**, or add this to the app's MCP settings:
+
+```json
+{"mcpServers": {"gellius": {"command": "/Applications/Gellius.app/Contents/MacOS/cortive-desktop", "args": ["--mcp"]}}}
+```
+
+The tools are `gellius_search` (find saves by meaning or by words), `gellius_get` (read one save) and `gellius_collections` (what's in your library). Collections, sites and kinds you hide stay out of every answer, passwords and keys are masked, and **Settings ▸ AI Apps** shows every save an AI app read. Gellius finds what you saved; it doesn't write anything for you. On Windows, the MCP server is not yet tested.
+
+### Hermes Agent
 
 The [Gellius memory plugin for Hermes Agent](https://github.com/KadenDevAi/hermes-gellius) lets Hermes recall what you saved, read-only, with meaning search while Gellius is running (on Windows, Hermes needs Windows 11):
 
