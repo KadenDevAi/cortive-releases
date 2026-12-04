@@ -70,6 +70,6 @@ hermes config set memory.provider gellius
 
 ## Feedback
 
-Report problems in [Issues](https://github.com/KadenDevAi/gellius-releases/issues), or use **Report a Problem** in Gellius (Settings → Help), which drafts an email to cortiveai@gmail.com.
+Report problems in [Issues](https://github.com/KadenDevAi/gellius-releases/issues), or use **Report a Problem** in Gellius (Settings → Help), which drafts an email to support@gellius.app.
 
 © 2026 Kaden Desmarais. Gellius is free to use during the beta; the app's source code is not public.
